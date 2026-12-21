@@ -410,7 +410,7 @@
     </svg>
     <div id="trm-rotate-eyebrow">LANDSCAPE REQUIRED</div>
     <h1 id="trm-rotate-title">Rotate your device</h1>
-    <p id="trm-rotate-copy">Tricyclette Racing Manager runs in landscape. Rotate horizontally to continue — your session and career state are preserved.</p>
+    <p id="trm-rotate-copy">Tricyclette Racing Manager runs in a single landscape orientation (90° counterclockwise from portrait). Rotate your device to continue — your session and career state are preserved.</p>
   </div>
   <div id="trm-safe-probe" aria-hidden="true"></div>
 
@@ -498,25 +498,59 @@
         return window.__trmSafeAreaInsets;
       }
 
+      function detectMobileOrientationBlocked(isPortrait, hasCoarsePointer) {
+        if (isPortrait) return { blocked: true, reason: "portrait" };
+        if (!hasCoarsePointer) return { blocked: false, reason: "desktop" };
+
+        // W3C Screen Orientation API: "landscape-primary" is 90deg counterclockwise from portrait on phones;
+        // "landscape-secondary" is 90deg clockwise (opposite landscape).
+        var orientType = (window.screen && window.screen.orientation && typeof window.screen.orientation.type === "string")
+          ? window.screen.orientation.type
+          : "";
+        if (orientType === "landscape-secondary") {
+          return { blocked: true, reason: "opposite_landscape" };
+        }
+        // Legacy iOS Safari fallback: window.orientation === 90 is 90deg CCW; -90 is 90deg CW.
+        if (!orientType && typeof window.orientation === "number" && window.orientation === -90) {
+          return { blocked: true, reason: "opposite_landscape" };
+        }
+        return { blocked: false, reason: "approved_landscape" };
+      }
+
+      function tryLockPrimaryLandscapeOrientation() {
+        try {
+          if (window.screen && window.screen.orientation && typeof window.screen.orientation.lock === "function") {
+            var p = window.screen.orientation.lock("landscape-primary");
+            if (p && typeof p.catch === "function") {
+              p.catch(function () { /* iOS Safari / non-fullscreen browsers do not support native lock; fallback overlay handles it */ });
+            }
+          }
+        } catch (e) {}
+      }
+
       function computeUnifiedHostFrame(vw, vh) {
         var w = Math.max(1, vw);
         var h = Math.max(1, vh);
         var isPortrait = h > w * 1.01;
         var hasCoarsePointer = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        var orientCheck = detectMobileOrientationBlocked(isPortrait, hasCoarsePointer);
+        var isOrientationBlocked = orientCheck.blocked;
         var aspect = w / h;
         var isMobileLandscape = !isPortrait && (
           (h <= 520 && aspect >= 1.65) ||
           (hasCoarsePointer && h <= 560 && w < 1000 && aspect >= 1.65)
         );
 
-        if (isPortrait) {
+        if (isOrientationBlocked) {
           return {
-            mode: "portrait_blocked",
+            mode: isPortrait ? "portrait_blocked" : "opposite_landscape_blocked",
             hostWidthCss: w,
             hostHeightCss: h,
             canvasWidthCss: w,
             canvasHeightCss: h,
-            isPortrait: true,
+            isPortrait: isPortrait,
+            isOrientationBlocked: true,
+            orientationReason: orientCheck.reason,
             isMobileHost: true,
             hasCoarsePointer: hasCoarsePointer,
             isUltrawideFramed: false
@@ -532,6 +566,8 @@
           canvasWidthCss: w,
           canvasHeightCss: h,
           isPortrait: false,
+          isOrientationBlocked: false,
+          orientationReason: orientCheck.reason,
           isMobileHost: isMobileLandscape,
           hasCoarsePointer: hasCoarsePointer,
           isUltrawideFramed: isUltrawideFramed
@@ -547,7 +583,8 @@
             dpr.toFixed(3) + "," +
             frame.hostWidthCss.toFixed(1) + "," +
             frame.hostHeightCss.toFixed(1) + "," +
-            (frame.hasCoarsePointer ? "1" : "0");
+            (frame.hasCoarsePointer ? "1" : "0") + "," +
+            (frame.isOrientationBlocked ? "1" : "0");
           try { unityInstanceRef.SendMessage("MainMenuController", "SetWebViewportContext", ctxPayload); } catch (e) {}
           var payload = insets.left.toFixed(1) + "," + insets.right.toFixed(1) + "," + insets.top.toFixed(1) + "," + insets.bottom.toFixed(1);
           try { unityInstanceRef.SendMessage("MainMenuController", "SetWebSafeAreaInsets", payload); } catch (e) {}
@@ -571,8 +608,8 @@
         lastViewportSig = sig;
 
         if (rotateOverlay) {
-          rotateOverlay.classList.toggle("visible", frame.isPortrait);
-          rotateOverlay.setAttribute("aria-hidden", frame.isPortrait ? "false" : "true");
+          rotateOverlay.classList.toggle("visible", !!frame.isOrientationBlocked);
+          rotateOverlay.setAttribute("aria-hidden", frame.isOrientationBlocked ? "false" : "true");
         }
 
         if (stage) {
@@ -615,6 +652,11 @@
 
       window.addEventListener("resize", function () { syncCanvasViewport(false); });
       window.addEventListener("orientationchange", scheduleDelayedSafeAreaResync);
+      if (window.screen && window.screen.orientation && typeof window.screen.orientation.addEventListener === "function") {
+        window.screen.orientation.addEventListener("change", scheduleDelayedSafeAreaResync);
+      }
+      window.addEventListener("pointerdown", tryLockPrimaryLandscapeOrientation, { passive: true, once: true });
+      tryLockPrimaryLandscapeOrientation();
       if (window.visualViewport) {
         window.visualViewport.addEventListener("resize", function () { syncCanvasViewport(false); });
         window.visualViewport.addEventListener("scroll", function () { syncCanvasViewport(false); });
