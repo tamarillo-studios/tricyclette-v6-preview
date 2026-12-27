@@ -749,7 +749,7 @@
       })();
 
       // Supported Web Audio gesture unlock (iOS Safari + desktop browsers):
-      // In Unity 6 WebGL, WEBAudio is closure-scoped inside WebGL.framework.js (not exposed on Module.WEBAudio).
+      // In Unity 6 WebGL, WEBAudio is closure-scoped inside WebGL.framework.js?v=b252d127 (not exposed on Module.WEBAudio).
       // Track AudioContext instances created by Unity so real user gestures synchronously resume any
       // suspended or iOS-interrupted AudioContext without autoplay hacks or fake playback.
       (function setupIosWebAudioUnlock() {
@@ -833,16 +833,16 @@
       })();
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var loaderUrl = buildUrl + "/WebGL.loader.js?v=b252d127";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/WebGL.data",
-        frameworkUrl: buildUrl + "/WebGL.framework.js",
-        codeUrl: buildUrl + "/WebGL.wasm",
+        dataUrl: buildUrl + "/WebGL.data?v=b252d127",
+        frameworkUrl: buildUrl + "/WebGL.framework.js?v=b252d127",
+        codeUrl: buildUrl + "/WebGL.wasm?v=b252d127",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "TricyletteRacingManager",
-        productVersion: "1.0",
+        productVersion: "6.5-preview-b252d127",
         matchWebGLToCanvasSize: true
       };
 

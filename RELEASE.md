@@ -1,29 +1,26 @@
-# Tricyclette Racing Manager — V6.5 Unified RC2 Test Preview (Post-Deploy Patch)
+# Tricyclette Racing Manager — V6.5 Release Candidate Preview
 
-- **Source Repository:** `TricycletteRacingManager` (`integration/v65-unified-visual-rc1`)
-- **Final Integrated Source Commit:** `b999d4de8fa4a2298b8116be1f4f0781d714930a`
-- **Previous Deployed Preview (Rollback Reference):** `e55db8acb0aa240ecc8dcd4602ef3c2644e4eee3`
-- **Unity Version:** `6000.2.15f1` (`m_ShowUnitySplashScreen: 0`, `m_ShowUnitySplashLogo: 0`)
-- **Build Date:** 2026-12-21
+- **Designation:** PREVIEW — NOT FINAL PRODUCTION (Physical iPhone QA Pending)
+- **Private Source Repository:** `tamarillo-studios/tricyclette-racing-manager`
+- **Accepted Source Branch:** `integration/v65-accepted-baseline`
+- **Exact Source SHA:** `b252d127ed76fa55ea770deb2205cfc6f544e2c9`
+- **Previous Preview SHA (Rollback Target):** `14d733e58b73775d15cd4fd4baa463f05702f5ae` (tag `v65-preview-pre-deploy24-rollback`)
+- **Unity Version:** `6000.2.15f1`
+- **Cache-Buster Version:** `?v=b252d127`
+- **Build Date (UTC):** `2026-12-27T16:16:27Z`
 
-## Included Patch Scope (`38979dc6..b999d4de`)
-- `38d00e1` (`TRM-V65-POSTDEPLOY-01`): Feedback routing, garage tyre fit, timing touch scroll, Q2 second run, P/Q sectors, 3-decimal precision, Hub polish, Grid back-nav, Race start HUD & filter, single CCW landscape.
-- `0e7e246` (`TRM-V65-POSTDEPLOY-04`): Authoritative `TeamPracticeProgrammeReadModel` binding in Qualifying `SETUP` with `CommittedTeamSetup`, 3 read-only driver tabs, and Parc Fermé lock.
-- `b999d4d` (`TRM-V65-POSTDEPLOY-06`): Recorded historical session weather, race-start panel placeholders, orientation pause token.
-- **Excluded:** Uduntu Phase C (not merged or deployed).
-
-## Automated Verification (`b999d4de8fa4a2298b8116be1f4f0781d714930a`)
+## Automated Validation (`b252d127ed76fa55ea770deb2205cfc6f544e2c9`)
 - `./scripts/build-check.sh`: **PASS** (`0` errors)
-- `./scripts/run-tests.sh`: **1,020 / 1,020 PASS** (`0` failures)
-- `./scripts/run-unity-parity-tests.sh`: **16 / 16 PASS** (`0` failures)
+- `./scripts/run-tests.sh`: **PASS** (`1,240 / 1,240`)
+- `./scripts/run-unity-parity-tests.sh`: **PASS** (`19 / 19`, `B-RACE-01 GC0 = 47 <= 50`)
 
 ## Validated WebGL Artifact SHA-256 Hashes
-| Artifact | SHA-256 |
-|---|---|
-| `Build/WebGL.data` | `b654c869355b08808da9fdc65830b30edd7a7db79bd7f0c2bd39dbe4985459e2` |
-| `Build/WebGL.wasm` | `796fd7b0b27601a548a53622ab354aadeec93733dd0e48022c135c23d16b6255` |
-| `Build/WebGL.framework.js` | `055ec36c098efa51c0af82a9472bf5298798237accff60d2df1a6bc4b0b833cb` |
-| `Build/WebGL.loader.js` | `85a04de5843a15db52ef7ce370112c1fca242bfd7d8f7b3cdbc8de77745c4b84` |
-| `index.html` | `fa4a8e328517d9a0bdfc883dfeaa16d4adec9f2edab496d54483d0bb675bfa37` |
-| `media/loading.mp4` | `93a1b18f2f2ae920904fc520b835f76454f8c997b5ca1e4c87664d9df5faee39` |
-| `media/loading_poster.jpg` | `37ed0442ab07183993cbcfb8e2f66425e3841ba0d1a54561de0c3baa10c7b967` |
+| Artifact | Size (Bytes) | SHA-256 |
+|---|---:|---|
+| `Build/WebGL.data` | `98,412,331` | `ce34f86a7abcfff6c618fad6572c22e78f2ea7b1bb1932bd02d5828d4af85b44` |
+| `Build/WebGL.wasm` | `30,106,039` | `a2298652eac7dc08ed5805eaa7fcb26a8dfeaa2ec9c4f8d923c9c91240818103` |
+| `Build/WebGL.framework.js` | `495,981` | `fd6cea949c5c3d57a2031574e16f984f8c4685fd76d72a6249b8cba10d30d17d` |
+| `Build/WebGL.loader.js` | `25,250` | `584877921de4878d6caca7e94f146b96a0f17f254db78ac0d5a34548753f27a3` |
+| `index.html` (stamped `?v=b252d127`) | `31920` | `bd89eb65ca315eca9c2355281ea27c15a1abce9dfea04b97d66728b78c2131a3` |
+| `media/loading.mp4` | `3,566,966` | `93a1b18f2f2ae920904fc520b835f76454f8c997b5ca1e4c87664d9df5faee39` |
+| `media/loading_poster.jpg` | `190,138` | `37ed0442ab07183993cbcfb8e2f66425e3841ba0d1a54561de0c3baa10c7b967` |
